@@ -1,0 +1,33 @@
+/* Global look: ink on paper. Swap the font once we pick one (e.g. Cormorant Garamond via Fontsource). */
+:root {
+	--paper: #f6f1e7;
+	--ink: #1c1a17;
+	--ink-soft: #5a554d;
+	--ink-faint: #d8d0c0;
+	--font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+
+	color-scheme: light;
+	background: var(--paper);
+	color: var(--ink);
+	font-family: var(--font-serif);
+	line-height: 1.6;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+}
+
+a {
+	color: inherit;
+}
+
+h1,
+h2,
+h3 {
+	font-weight: 400;
+	line-height: 1.2;
+}
