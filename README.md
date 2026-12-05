@@ -20,3 +20,13 @@ npm run dev      # local preview at http://localhost:5173
    This needs poppler installed (Mac: `brew install poppler`).
 3. Add an entry for it in `src/lib/editions.ts`.
 4. Commit everything (the PDF, the new `static/editions/<name>/` folder, and `src/lib/edition-pages.json`) and push.
+
+## Where things are
+
+- `src/routes/+page.svelte`: the home page (opening title, latest issue, "Send us your work").
+- `src/lib/ink/`: the home page's ink effects, all drawn by code with no image files.
+  - `wash.ts`: the opening ink wash and the blot that reveals the page.
+  - `bird.ts`: the hummingbird, painted from brush strokes. Edit `paint()` to change how it looks.
+  - `InkScene.svelte`: runs both, and decides where the birds hover.
+- `src/lib/site.ts`: links used across the site, such as the "How to submit" link.
+- `src/app.css`: colours and fonts.
