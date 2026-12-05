@@ -1,0 +1,27 @@
+{
+	"2019-ascensus-08": {
+		"pageCount": 107,
+		"width": 1000,
+		"height": 1545
+	},
+	"2020-ascensus-09": {
+		"pageCount": 154,
+		"width": 1000,
+		"height": 1545
+	},
+	"2021-ascensus-10": {
+		"pageCount": 128,
+		"width": 1000,
+		"height": 1545
+	},
+	"2022-ascensus-11": {
+		"pageCount": 118,
+		"width": 1000,
+		"height": 1522
+	},
+	"2023-ascensus-12": {
+		"pageCount": 52,
+		"width": 1000,
+		"height": 1000
+	}
+}
