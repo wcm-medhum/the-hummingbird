@@ -9,6 +9,8 @@
 	import '@fontsource/eb-garamond/400.css';
 	import '@fontsource/eb-garamond/400-italic.css';
 	import '@fontsource/syncopate/400.css';
+	import { faInstagram } from '@fortawesome/free-brands-svg-icons';
+	import { INSTAGRAM_URL } from '#lib/site.ts';
 	import '../app.css';
 
 	let { children } = $props();
@@ -30,6 +32,9 @@
 			});
 		});
 	});
+
+	// Font Awesome's Instagram icon (fa-instagram), used as a drawing rather than their font
+	const [igWidth, igHeight, , , igPath] = faInstagram.icon;
 
 	const links = [
 		{ href: '/archive', label: 'Archive' },
@@ -65,7 +70,12 @@
 
 {#if !reader}
 <footer>
-	<a class="name" href={resolve('/')}>The Hummingbird</a>
+	<span class="left">
+		<a class="name" href={resolve('/')}>The Hummingbird</a>
+		<a class="social" href={INSTAGRAM_URL} target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">
+			<svg viewBox="0 0 {igWidth} {igHeight}" aria-hidden="true"><path fill="currentColor" d={igPath as string} /></svg>
+		</a>
+	</span>
 	<span>Weill Cornell Medicine</span>
 </footer>
 {/if}
@@ -159,13 +169,30 @@
 		z-index: 1;
 		display: flex;
 		justify-content: space-between;
-		align-items: baseline;
+		align-items: center;
 		gap: 1rem;
 		flex-wrap: wrap;
 		padding: 1.6rem clamp(1.5rem, 7vw, 8rem);
 		background: var(--ink);
 		color: rgb(243 238 227 / 0.7);
 		font-size: 0.9rem;
+	}
+	footer .left {
+		display: flex;
+		align-items: center;
+		gap: 1.1rem;
+	}
+	footer .social {
+		display: flex;
+		color: var(--paper);
+		transition: color 0.2s ease;
+	}
+	footer .social:hover,
+	footer .social:focus-visible {
+		color: var(--coral);
+	}
+	footer .social svg {
+		height: 1.25rem;
 	}
 	footer .name {
 		font-family: var(--font-display);
