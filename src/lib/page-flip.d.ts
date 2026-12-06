@@ -12,6 +12,8 @@ declare module 'page-flip/dist/js/page-flip.module.js' {
 		getPageCount(): number;
 		getOrientation(): 'portrait' | 'landscape';
 		update(): void;
+		/** The live settings object; changing a value takes effect on the next update(). */
+		getSettings(): Record<string, unknown>;
 		destroy(): void;
 	}
 }

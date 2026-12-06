@@ -1,52 +1,33 @@
 <script lang="ts">
-	import { asset, resolve } from '$app/paths';
+	import { afterNavigate, goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { roman } from '#lib/editions.ts';
 	import Flipbook from '#lib/Flipbook.svelte';
 
 	let { data } = $props();
 	const edition = $derived(data.edition);
 	const name = $derived(`${edition.journal} · Volume ${roman(edition.volume)}`);
+
+	// Closing the reader goes back to wherever you opened it from (the archive or the home
+	// page). If you arrived straight from a shared link there's nothing to go back to, so
+	// it goes to the archive instead.
+	let cameFromSite = false;
+	afterNavigate((navigation) => {
+		cameFromSite = navigation.from !== null;
+	});
+	function close(event?: Event) {
+		if (cameFromSite) {
+			event?.preventDefault();
+			history.back();
+		} else if (!event) goto(resolve('/archive'));
+		// (a click with nowhere to go back to just follows the close button's own link)
+	}
 </script>
 
 <svelte:head>
 	<title>{name} · The Hummingbird</title>
 </svelte:head>
 
-<div class="wide">
-	<header>
-		<a class="back" href={resolve('/archive')}>← Archive</a>
-		<h1><em>{edition.journal}</em> · Volume {roman(edition.volume)}</h1>
-		<p class="meta">
-			{edition.date ?? edition.year}{#if edition.title}&ensp;·&ensp;{edition.title}{/if}
-			&ensp;·&ensp;<a href={asset(edition.pdf)} download>Download PDF</a>
-		</p>
-	</header>
-
-	{#key edition.slug}
-		<Flipbook {edition} />
-	{/key}
-</div>
-
-<style>
-	/* Let the book use more of the screen than the normal text column */
-	.wide {
-		width: min(96vw, 80rem);
-		margin-left: calc(50% - min(48vw, 40rem));
-	}
-	header {
-		text-align: center;
-		margin-bottom: 2rem;
-	}
-	.back {
-		font-size: 0.95rem;
-		color: var(--ink-soft);
-		text-decoration: none;
-	}
-	h1 {
-		margin: 0.5rem 0 0.25rem;
-	}
-	.meta {
-		margin: 0;
-		color: var(--ink-soft);
-	}
-</style>
+{#key edition.slug}
+	<Flipbook {edition} closeHref={resolve('/archive')} onclose={close} />
+{/key}

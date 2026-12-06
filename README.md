@@ -28,5 +28,6 @@ npm run dev      # local preview at http://localhost:5173
   - `wash.ts`: the opening ink wash and the blot that reveals the page.
   - `bird.ts`: the hummingbird, painted from brush strokes. Edit `paint()` to change how it looks.
   - `InkScene.svelte`: runs both, and decides where the birds hover.
+- `src/lib/Flipbook.svelte`: the full-window reader an edition opens in (page turning, zoom, toolbar).
 - `src/lib/site.ts`: links used across the site, such as the "How to submit" link.
 - `src/app.css`: colours and fonts.

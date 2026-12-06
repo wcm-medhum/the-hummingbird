@@ -16,6 +16,8 @@
 	// The home page opens on a full-screen ink wash, so its header floats over the ink
 	// (in coral) and the page lays out its own sections edge to edge.
 	const home = $derived(page.route.id === '/');
+	// An edition opens in a full-window reader, which has no site header or footer.
+	const reader = $derived(page.route.id === '/archive/[slug]' && !page.error);
 
 	// A quick fade out and in when moving between pages (the animation itself is in app.css).
 	// Browsers without view transitions just switch instantly, as before.
@@ -39,6 +41,7 @@
 	<title>The Hummingbird</title>
 </svelte:head>
 
+{#if !reader}
 <header class:home>
 	<!-- On the home page the wordmark is invisible (the big title is right there) but still
 	     takes up its space, so the links sit in exactly the same spot on every page. -->
@@ -54,15 +57,18 @@
 		{/each}
 	</nav>
 </header>
+{/if}
 
-<main class:home>
+<main class:home class:reader>
 	{@render children()}
 </main>
 
+{#if !reader}
 <footer>
 	<a class="name" href={resolve('/')}>The Hummingbird</a>
 	<span>Weill Cornell Medicine</span>
 </footer>
+{/if}
 
 <style>
 	header {
@@ -141,7 +147,8 @@
 		width: 100%;
 		flex: 1; /* takes up any spare height, pushing the footer down */
 	}
-	main.home {
+	main.home,
+	main.reader {
 		max-width: none;
 		margin: 0;
 		padding: 0;
