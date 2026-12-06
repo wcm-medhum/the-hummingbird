@@ -31,6 +31,11 @@ html {
 body {
 	margin: 0;
 	overflow-x: hidden;
+	/* A column at least as tall as the window, so the footer sits at the bottom on short pages */
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	min-height: 100dvh;
 }
 
 a {
@@ -69,4 +74,39 @@ h3 {
 .btn:hover,
 .btn:focus-visible {
 	background: var(--coral);
+}
+
+/* Moving between pages: the old page fades out to bare paper, then the new one
+   fades in, rising slightly. Between inner pages the header is kept separate so it
+   stays still. The home page's header sits elsewhere, so going to or from home the
+   header fades with the rest of the page instead. (The header is given its
+   transition name in +layout.svelte.) */
+::view-transition-group(header) {
+	animation: none;
+}
+::view-transition-old(root),
+::view-transition-old(header):only-child {
+	animation: page-out 0.11s ease-in both;
+}
+::view-transition-new(root),
+::view-transition-new(header):only-child {
+	animation: page-in 0.24s ease-out 0.11s both;
+}
+@keyframes page-out {
+	to {
+		opacity: 0;
+	}
+}
+@keyframes page-in {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
 }

@@ -35,8 +35,14 @@
 
 		// page-flip sizes the book from its container's width (fixed aspect ratio), so to keep
 		// the whole book within the window's height we cap the container's width.
+		let fittedWidth = 0;
 		const fitToWindow = () => {
 			if (!host) return;
+			// Phones change the window's height as their address bar slides in and out while
+			// you scroll. Resizing the book for that makes the page jump, so on touch screens
+			// only a change in width (such as rotating the phone) refits it.
+			if (matchMedia('(pointer: coarse)').matches && window.innerWidth === fittedWidth) return;
+			fittedWidth = window.innerWidth;
 			const gap = 16; // matches the 1rem flex gap above the controls
 			const breathingRoom = 24;
 			const available = Math.max(window.innerHeight - below.offsetHeight - gap - breathingRoom, 200);
@@ -176,6 +182,10 @@
 		width: 100%;
 		/* Reserve space before page-flip measures, so the layout doesn't jump */
 		min-height: 50vh;
+		/* A turning page swings out past the book's edges. Without this, a phone widens
+		   the whole screen to fit it for a moment, then snaps back. */
+		overflow: hidden;
+		overflow: clip;
 	}
 	.book.ready {
 		min-height: 0;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import '@fontsource/cormorant-garamond/300.css';
@@ -16,6 +17,18 @@
 	// (in coral) and the page lays out its own sections edge to edge.
 	const home = $derived(page.route.id === '/');
 
+	// A quick fade out and in when moving between pages (the animation itself is in app.css).
+	// Browsers without view transitions just switch instantly, as before.
+	onNavigate((navigation) => {
+		if (!document.startViewTransition) return;
+		return new Promise((done) => {
+			document.startViewTransition(async () => {
+				done();
+				await navigation.complete;
+			});
+		});
+	});
+
 	const links = [
 		{ href: '/archive', label: 'Archive' },
 		{ href: '/about', label: 'About' }
@@ -27,9 +40,9 @@
 </svelte:head>
 
 <header class:home>
-	{#if !home}
-		<a class="wordmark" href={resolve('/')}>The Hummingbird</a>
-	{/if}
+	<!-- On the home page the wordmark is invisible (the big title is right there) but still
+	     takes up its space, so the links sit in exactly the same spot on every page. -->
+	<a class="wordmark" href={resolve('/')}>The Hummingbird</a>
 	<nav>
 		{#each links as link (link.href)}
 			<a
@@ -60,6 +73,12 @@
 		gap: 1rem;
 		padding: 1.5rem clamp(1.5rem, 7vw, 8rem);
 	}
+	header:not(.home) {
+		/* Lets the page fade (in app.css) leave this header in place. It's set here, not in
+		   app.css, so it applies to this header only: if a page's own <header> shared the
+		   name, the browser would cancel the fade. */
+		view-transition-name: header;
+	}
 	header.home {
 		/* Sits on top of the opening ink and scrolls away with the page */
 		position: absolute;
@@ -67,8 +86,10 @@
 		left: 0;
 		right: 0;
 		z-index: 9;
-		justify-content: flex-end;
 		color: var(--coral);
+	}
+	header.home .wordmark {
+		visibility: hidden;
 	}
 	.wordmark {
 		font-family: var(--font-display);
@@ -93,11 +114,32 @@
 		text-underline-offset: 0.5em;
 	}
 
+	/* Phones: tighten the header so the wordmark and links share one line */
+	@media (max-width: 480px) {
+		header {
+			flex-wrap: nowrap;
+			gap: 0.75rem;
+			padding-inline: 1rem;
+		}
+		.wordmark {
+			font-size: 1.2rem;
+			white-space: nowrap;
+		}
+		nav {
+			gap: 0.8rem;
+		}
+		nav a {
+			font-size: 0.58rem;
+			letter-spacing: 0.14em;
+		}
+	}
+
 	main {
 		max-width: 52rem;
 		margin: 0 auto;
 		padding: 3rem clamp(1rem, 5vw, 4rem) 6rem;
-		min-height: 70vh;
+		width: 100%;
+		flex: 1; /* takes up any spare height, pushing the footer down */
 	}
 	main.home {
 		max-width: none;

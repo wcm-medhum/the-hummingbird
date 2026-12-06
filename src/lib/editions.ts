@@ -16,18 +16,18 @@ type EditionInfo = {
 	journal: 'Ascensus' | 'The Hummingbird';
 	volume: number;
 	year: number;
-	/** As printed on the issue, e.g. "September 2020" */
+	/** When it came out, e.g. "Fall 2020". Left out, just the year is shown. */
 	date?: string;
 	/** Issue title or theme, if it had one */
 	title?: string;
 };
 
 const editionInfo: EditionInfo[] = [
-	{ slug: '2019-ascensus-08', journal: 'Ascensus', volume: 8, year: 2019, date: 'August 2019' },
-	{ slug: '2020-ascensus-09', journal: 'Ascensus', volume: 9, year: 2020, date: 'September 2020' },
-	{ slug: '2021-ascensus-10', journal: 'Ascensus', volume: 10, year: 2021, date: 'September 2021' },
+	{ slug: '2019-ascensus-08', journal: 'Ascensus', volume: 8, year: 2019, date: 'Fall 2019' },
+	{ slug: '2020-ascensus-09', journal: 'Ascensus', volume: 9, year: 2020, date: 'Fall 2020' },
+	{ slug: '2021-ascensus-10', journal: 'Ascensus', volume: 10, year: 2021, date: 'Fall 2021' },
 	{ slug: '2022-ascensus-11', journal: 'Ascensus', volume: 11, year: 2022, date: 'Fall 2022' },
-	{ slug: '2023-ascensus-12', journal: 'Ascensus', volume: 12, year: 2023, date: '2023' }
+	{ slug: '2023-ascensus-12', journal: 'Ascensus', volume: 12, year: 2023, date: 'Fall 2023' }
 ];
 
 export type Edition = EditionInfo & {
