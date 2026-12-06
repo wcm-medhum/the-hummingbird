@@ -21,6 +21,7 @@
 	let viewer: HTMLDivElement;
 	let stage: HTMLDivElement; // the area the book sits in
 	let mount: HTMLDivElement;
+	let zoomLayer: HTMLDivElement;
 	let flip: PageFlip | undefined;
 
 	let current = $state(0); // 0-based index of the left-most visible page
@@ -83,6 +84,7 @@
 			flip.update();
 			single = one;
 			clampPan();
+			syncCornerCurl();
 		};
 
 		const loadAround = (index: number) => {
@@ -207,9 +209,45 @@
 		if (zoom === 1) tx = ty = 0;
 		clampPan();
 		gliding = glide;
-		// page-flip curls a corner under the mouse; while zoomed its idea of where the
-		// mouse is would be wrong, so switch that off.
-		if (flip) flip.getSettings().showPageCorners = zoom === 1;
+		syncCornerCurl();
+	}
+
+	/** page-flip curls a page corner under the mouse. That only makes sense for the two-page
+	 *  book at normal size: zoomed in its idea of where the mouse is would be wrong, and in
+	 *  one-page view pages slide instead of curling. */
+	function syncCornerCurl() {
+		if (flip) flip.getSettings().showPageCorners = zoom === 1 && !single;
+	}
+
+	// ---- turning pages ----
+
+	/** Go forward (1) or back (-1). The two-page book turns a page; one-page view slides. */
+	function turn(dir: 1 | -1) {
+		if (!flip || !ready) return;
+		if (!single) {
+			if (dir > 0) flip.flipNext();
+			else flip.flipPrev();
+			return;
+		}
+		const target = current + dir;
+		if (target < 0 || target >= edition.pageCount) return;
+
+		// Leave a copy of the page we're on in place, switch the book to the new page
+		// straight away, then slide the copy out one side as the book slides in from the other.
+		const leaving = mount.querySelectorAll<HTMLImageElement>('.flip-page img')[current];
+		const ghost = document.createElement('img');
+		ghost.className = 'ghost';
+		ghost.alt = '';
+		ghost.draggable = false;
+		if (leaving?.src) ghost.src = leaving.src;
+		flip.turnToPage(target);
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		zoomLayer.appendChild(ghost);
+		const distance = bookW + 28;
+		const timing = { duration: 300, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' };
+		const out = ghost.animate({ transform: ['none', `translateX(${-dir * distance}px)`] }, timing);
+		out.onfinish = out.oncancel = () => ghost.remove();
+		mount.animate({ transform: [`translateX(${dir * distance}px)`, 'none'] }, timing);
 	}
 
 	/** Make page-flip forget a touch it has started tracking (a second finger means a pinch). */
@@ -281,6 +319,11 @@
 					zoomTo(zoom > 1 ? 1 : 2.2, tap.x, tap.y, true);
 					lastTap.time = 0;
 				} else lastTap = { x: tap.x, y: tap.y, time: now };
+			} else if (tap.moved && single && zoom === 1) {
+				// one-page view: a sideways swipe goes to the next or previous page
+				const dx = e.clientX - tap.x;
+				const dy = e.clientY - tap.y;
+				if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2 && now - tap.time < 700) turn(dx < 0 ? 1 : -1);
 			}
 			tap = null;
 		}
@@ -341,8 +384,8 @@
 
 	function onKeydown(e: KeyboardEvent) {
 		if (!flip || e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return;
-		if (e.key === 'ArrowRight') flip.flipNext();
-		else if (e.key === 'ArrowLeft') flip.flipPrev();
+		if (e.key === 'ArrowRight') turn(1);
+		else if (e.key === 'ArrowLeft') turn(-1);
 		else if (e.key === '+' || e.key === '=') zoomTo(zoom * 1.5, undefined, undefined, true);
 		else if (e.key === '-') zoomTo(zoom / 1.5, undefined, undefined, true);
 		else if (e.key === '0') zoomTo(1, undefined, undefined, true);
@@ -373,10 +416,11 @@
 	</div>
 
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div class="stage" class:zoomed={zoom > 1} bind:this={stage} onpointerdown={onPointerDown}>
+	<div class="stage" class:zoomed={zoom > 1} class:single bind:this={stage} onpointerdown={onPointerDown}>
 		<div
 			class="zoom"
 			class:gliding
+			bind:this={zoomLayer}
 			style:transform={zoom === 1 ? undefined : `translate(${tx}px, ${ty}px) scale(${zoom})`}
 		>
 			<div class="book" bind:this={mount}></div>
@@ -386,16 +430,16 @@
 			<p class="loading">Loading…</p>
 		{/if}
 
-		<button class="side prev" onclick={() => flip?.flipPrev()} disabled={!ready || current === 0} aria-label="Previous page">
+		<button class="side prev" onclick={() => turn(-1)} disabled={!ready || current === 0} aria-label="Previous page">
 			{@render icon('M15 4l-8 8 8 8')}
 		</button>
-		<button class="side next" onclick={() => flip?.flipNext()} disabled={!ready || current >= lastTurn} aria-label="Next page">
+		<button class="side next" onclick={() => turn(1)} disabled={!ready || current >= lastTurn} aria-label="Next page">
 			{@render icon('M9 4l8 8-8 8')}
 		</button>
 	</div>
 
 	<div class="toolbar" aria-label="Reader controls">
-		<button class="tool narrow" onclick={() => flip?.flipPrev()} disabled={!ready || current === 0} aria-label="Previous page">
+		<button class="tool narrow" onclick={() => turn(-1)} disabled={!ready || current === 0} aria-label="Previous page">
 			{@render icon('M15 5l-7 7 7 7')}
 		</button>
 		<span class="pages">
@@ -409,7 +453,7 @@
 			/>{#if secondPage}<span>–{secondPage}</span>{/if}
 			<span class="total">/ {edition.pageCount}</span>
 		</span>
-		<button class="tool narrow" onclick={() => flip?.flipNext()} disabled={!ready || current >= lastTurn} aria-label="Next page">
+		<button class="tool narrow" onclick={() => turn(1)} disabled={!ready || current >= lastTurn} aria-label="Next page">
 			{@render icon('M9 5l7 7-7 7')}
 		</button>
 		<span class="divider"></span>
@@ -487,8 +531,23 @@
 	.zoom.gliding {
 		transition: transform 0.22s ease;
 	}
-	/* While zoomed in, dragging moves the book around instead of turning a page */
-	.stage.zoomed .book {
+	.zoom {
+		position: relative;
+	}
+	/* While zoomed in, dragging moves the book around instead of turning a page. In one-page
+	   view the page never curls: swipes and the arrows slide to the next page instead. */
+	.stage.zoomed .book,
+	.stage.single .book {
+		pointer-events: none;
+	}
+	/* The copy of the outgoing page that slides away in one-page view (made in script) */
+	.zoom :global(.ghost) {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		background: #fbf9f4;
 		pointer-events: none;
 	}
 	.loading {
