@@ -57,8 +57,14 @@
 		let vh = 0;
 		let dpr = 1;
 		const resize = () => {
-			vw = innerWidth;
-			vh = innerHeight;
+			// The canvases' own size, not the window's: on phones the window's height changes
+			// as the address bar slides in and out, but the canvases keep one fixed height
+			// (see the CSS below), so nothing is redrawn at a different shape mid-scroll.
+			const w = birdCanvas.clientWidth;
+			const h = birdCanvas.clientHeight;
+			if (w === vw && h === vh) return;
+			vw = w;
+			vh = h;
 			dpr = Math.min(devicePixelRatio || 1, 2);
 			birdCanvas.width = Math.round(vw * dpr);
 			birdCanvas.height = Math.round(vh * dpr);
@@ -153,9 +159,14 @@
 	/* Layers, back to front: page content, ink, birds, title */
 	canvas {
 		position: fixed;
-		inset: 0;
+		top: 0;
+		left: 0;
 		width: 100vw;
+		/* On phones the visible height changes as the address bar comes and goes. "lvh" is
+		   the height with the bar hidden, and it never changes, so the drawing is never
+		   stretched or squashed; with the bar showing, the bottom strip is just out of view. */
 		height: 100vh;
+		height: 100lvh;
 		pointer-events: none;
 	}
 	.ink {
@@ -170,7 +181,13 @@
 	}
 	.hero {
 		position: fixed;
-		inset: 0;
+		top: 0;
+		left: 0;
+		right: 0;
+		/* "svh" is the height with the phone's address bar showing: also fixed, so the
+		   title stays put, and it's centred in what you see when the page first opens */
+		height: 100vh;
+		height: 100svh;
 		z-index: 8;
 		display: grid;
 		place-items: center;

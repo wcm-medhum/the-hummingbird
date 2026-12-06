@@ -138,11 +138,21 @@
 				flippingTime: matchMedia('(prefers-reduced-motion: reduce)').matches ? 250 : 800,
 				// The reader doesn't scroll, so touches on the book are always for the book
 				mobileScrollSupport: false,
-				// Clicking the middle of a page does nothing (double-click zooms instead);
-				// dragging a page, clicking a corner, swiping and the arrows all turn it.
-				disableFlipByClick: true,
 				startPage: 0
 			});
+
+			// A plain click in the middle of a page shouldn't turn it (double-click zooms instead);
+			// dragging a page, clicking a corner, swiping and the arrows still do. page-flip has
+			// a setting for this, but in one-page view it also blocks turning back, so the
+			// click is filtered here instead.
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+			const f = flip as any;
+			const userStop = f.userStop.bind(f);
+			f.userStop = (pos: { x: number; y: number }, isSwipe = false) => {
+				const plainClick = f.isUserTouch && !isSwipe && !f.isUserMove;
+				if (plainClick && !f.getFlipController().isPointOnCorners(pos)) f.isUserTouch = false;
+				else userStop(pos, isSwipe);
+			};
 
 			flip.on('flip', (e) => {
 				current = e.data;
