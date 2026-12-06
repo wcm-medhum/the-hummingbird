@@ -114,7 +114,7 @@ function makeSprite(rgb: [number, number, number], hard: boolean) {
 	return c;
 }
 
-const SHOULDER: Record<'wingN' | 'wingF', Vec> = { wingN: [5, -5], wingF: [9, -8] };
+const SHOULDER: Record<'wingN' | 'wingF', Vec> = { wingN: [-1, 3], wingF: [3, 0] };
 /** The arc each wing beats through (radians; -π/2 is straight up) */
 const SWEEP: Record<'wingN' | 'wingF', Vec> = { wingN: [-3.07, -1.62], wingF: [-2.72, -1.27] };
 /** How many blurred copies of the wing are spread across that arc */
